@@ -99,8 +99,13 @@ public partial class App : Application, IDisposable
         // Ensure types used in XAML are preserved for AOT compilation
         TypePreservation.PreserveTypes();
 
+#if PHTATO_UNPACKAGED
+        const string exitEvent = "Local\\Phtato.PowerToys.CmdPal.Exit";
+#else
+        const string exitEvent = "Local\\PowerToysCmdPal-ExitEvent-eb73f6be-3f22-4b36-aee3-62924ba40bfd";
+#endif
         NativeEventWaiter.WaitForEventLoop(
-            "Local\\PowerToysCmdPal-ExitEvent-eb73f6be-3f22-4b36-aee3-62924ba40bfd", () =>
+            exitEvent, () =>
             {
                 Logger.LogInfo("Command Palette exit requested: PowerToys exit event.");
                 EtwTrace?.Dispose();

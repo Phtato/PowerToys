@@ -5,6 +5,7 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
+		<DefineConstants Condition="'$(PhtatoDistribution)' == 'true'">$(DefineConstants);PHTATO_UNPACKAGED</DefineConstants>
 		<RootNamespace>Microsoft.PowerToys.Settings.UI</RootNamespace>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<UseWinUI>true</UseWinUI>

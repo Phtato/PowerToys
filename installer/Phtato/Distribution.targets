@@ -1,0 +1,6 @@
+<Project>
+  <!-- These test-only targets copy the optional ASan DLL even with BuildTests=false. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MouseButtonLock.FuzzingTest' or '$(MSBuildProjectName)' == 'PowerRename.FuzzingTest'">
+    <PostBuildEventUseInBuild>false</PostBuildEventUseInBuild>
+  </PropertyGroup>
+</Project>

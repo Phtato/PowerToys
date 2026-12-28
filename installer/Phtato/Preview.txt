@@ -1,0 +1,18 @@
+PowerToys - Phtato Preview
+
+Unofficial, unsigned x64 build for Windows 10 (2004 or later) and Windows 11.
+This package includes the PowerToys desktop suite and an unpackaged Command Palette.
+
+Exit other PowerToys and Command Palette instances before launching this build.
+This build has a separate installation directory but shares the standard PowerToys
+settings and hotkeys. Back up your settings before switching versions.
+
+Use Win+Alt+Space to open Command Palette on a fresh profile. Type an application
+name to switch windows or an English word to see a Chinese definition.
+
+This preview does not install privileged services, Explorer shell registrations
+or signed MSIX packages. Some extensions and integration features may be unavailable.
+Use the Phtato GitHub Releases page for updates. The upstream updater targets
+Microsoft's build.
+
+https://github.com/Phtato/PowerToys/releases

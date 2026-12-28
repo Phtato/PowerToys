@@ -12,6 +12,9 @@
 #include <common/utils/package.h>
 #include <common/utils/process_path.h>
 #include <common/utils/winapi_error.h>
+#ifdef PHTATO_UNPACKAGED
+#include <common/utils/elevation.h>
+#endif
 #include <common/interop/shared_constants.h>
 #include <Psapi.h>
 #include <TlHelp32.h>
@@ -107,6 +110,10 @@ private:
 
     void TerminateCmdPal()
     {
+#ifdef PHTATO_UNPACKAGED
+        // Only signal this distribution. The Store and Dev executables have the same file name.
+        SetEvent(m_hTerminateEvent);
+#else
         auto processIds = GetProcessesIdByName(L"Microsoft.CmdPal.UI.exe");
 
         if (processIds.size() == 0)
@@ -132,6 +139,7 @@ private:
                 CloseHandle(hProcess);
             }
         }
+#endif
     }
 
 public:
@@ -144,7 +152,11 @@ public:
         app_key = L"CmdPal";
         LoggerHelpers::init_logger(app_key, L"ModuleInterface", "CmdPal");
 
+#ifdef PHTATO_UNPACKAGED
+        m_hTerminateEvent = CreateDefaultEvent(L"Local\\Phtato.PowerToys.CmdPal.Exit");
+#else
         m_hTerminateEvent = CreateDefaultEvent(CommonSharedConstants::CMDPAL_EXIT_EVENT);
+#endif
     }
 
     ~CmdPal()
@@ -218,6 +230,16 @@ public:
 
         CmdPal::m_enabled.store(true);
 
+#ifdef PHTATO_UNPACKAGED
+        // Launch as the desktop user even when PowerToys itself is elevated.
+        const auto directory = get_module_folderpath(g_hInst_cmdPal) + L"\\WinUI3Apps\\CmdPal";
+        ResetEvent(m_hTerminateEvent);
+        if (!RunNonElevatedEx(directory + L"\\Microsoft.CmdPal.UI.exe", L"--background", directory))
+        {
+            Logger::error(L"Failed to launch the bundled Command Palette");
+            CmdPal::m_enabled.store(false);
+        }
+#else
         std::wstring packageName = L"Microsoft.CommandPalette";
         // Launch CmdPal as normal user using explorer
         std::wstring launchPath = L"explorer.exe";
@@ -277,6 +299,7 @@ public:
         }
 
         firstEnableCall = false;
+#endif
     }
 
     virtual void disable()

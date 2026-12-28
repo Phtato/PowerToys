@@ -65,18 +65,26 @@ namespace Microsoft.PowerToys.Settings.UI.Views
 
         private void SettingsCard_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
         {
+#if PHTATO_UNPACKAGED
+            LaunchApp(Path.Combine(AppContext.BaseDirectory, "CmdPal", "Microsoft.CmdPal.UI.exe"), "--settings");
+#else
             // Launch CmdPal settings window as normal user using explorer
             string launchPath = "explorer.exe";
             string launchArgs = "x-cmdpal://settings";
             LaunchApp(launchPath, launchArgs);
+#endif
         }
 
         private void LaunchCard_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
         {
+#if PHTATO_UNPACKAGED
+            LaunchApp(Path.Combine(AppContext.BaseDirectory, "CmdPal", "Microsoft.CmdPal.UI.exe"), string.Empty);
+#else
             // Launch CmdPal window as normal user using explorer
             string launchPath = "explorer.exe";
             string launchArgs = "x-cmdpal:";
             LaunchApp(launchPath, launchArgs);
+#endif
         }
     }
 }

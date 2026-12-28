@@ -1601,6 +1601,15 @@ public sealed partial class MainWindow : WindowEx,
                 return;
             }
 
+#if PHTATO_UNPACKAGED
+            if (activatedEventArgs.Kind == ExtendedActivationKind.Launch &&
+                activatedEventArgs.Data is ILaunchActivatedEventArgs backgroundArgs &&
+                CommandLineParser.ParseArguments(backgroundArgs.Arguments).Contains("--background", StringComparer.Ordinal))
+            {
+                return;
+            }
+#endif
+
             // AppLifecycle can supply arguments alone or a full command line. Parse every token as an
             // argument so the first switch gets normal quoting rules; an executable path will not match.
             if (activatedEventArgs.Kind == ExtendedActivationKind.Launch &&
