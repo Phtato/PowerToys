@@ -1,6 +1,9 @@
 ; Copyright (c) Microsoft Corporation
 ; Licensed under the MIT license.
+#ifndef Version
 #define Version "0.1.0-preview.1"
+#define FileVersion "0.1.0.1"
+#endif
 #define Product "PowerToys - Phtato Preview"
 #define ReleaseDir "..\..\x64\Release"
 #define CRT GetEnv("VCToolsRedistDir") + "x64\Microsoft.VC145.CRT"
@@ -12,7 +15,7 @@ AppVersion={#Version}
 AppPublisher=Phtato
 AppPublisherURL=https://github.com/Phtato/PowerToys
 AppUpdatesURL=https://github.com/Phtato/PowerToys/releases
-VersionInfoVersion=0.1.0.1
+VersionInfoVersion={#FileVersion}
 VersionInfoCompany=Phtato
 VersionInfoDescription=Unofficial PowerToys x64 preview installer
 DefaultDirName={localappdata}\Programs\Phtato\PowerToys

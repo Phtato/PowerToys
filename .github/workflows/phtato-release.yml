@@ -1,0 +1,148 @@
+name: Phtato PowerToys preview
+run-name: Phtato ${{ inputs.version }} x64 (publish = ${{ inputs.publish }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Preview version (X.Y.Z-preview.N)
+        type: string
+        required: true
+        default: 0.1.0-preview.1
+      publish:
+        description: Publish as a prerelease after verification (otherwise keep a draft)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phtato-preview
+  cancel-in-progress: false
+
+env:
+  PREVIEW_VERSION: ${{ inputs.version }}
+
+jobs:
+  build:
+    if: github.repository == 'Phtato/PowerToys' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 180
+    env:
+      BuildTests: 'false'
+      PhtatoDistribution: 'true'
+      CL_MPCount: '2'
+      SkipCppCodeAnalysis: 'true'
+      VCPKG_DISABLE_METRICS: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Check version and disk space
+        run: |
+          if ($env:PREVIEW_VERSION -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+\z') {
+              throw 'Expected X.Y.Z-preview.N'
+          }
+          Get-PSDrive -PSProvider FileSystem
+          # Keep the NuGet cache off the build volume when the system disk has room.
+          $disk = Get-PSDrive C
+          $cache = if ($disk.Free -gt 12GB) { 'C:\ptpkg' } else { 'D:\ptpkg' }
+          "NUGET_PACKAGES=$cache" >> $env:GITHUB_ENV
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore, build and package x64
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 -no_logo
+          if errorlevel 1 exit /b 1
+          if not exist "%VSROOT%\VC\Auxiliary\VS\lib\x64" set "VC_VS_LibraryPath_VC_VS_x64=;"
+          set "ForceImportBeforeCppTargets=%CD%\installer\Phtato\Distribution.targets"
+          dotnet --version || exit /b 1
+          call tools\build\build-essentials.cmd -Platform x64 -Configuration Release
+          if errorlevel 1 exit /b 1
+          pwsh -NoProfile -File installer\Phtato\Build-Preview.ps1 -Version "%PREVIEW_VERSION%" -Compiler "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+          exit /b %errorlevel%
+
+      - name: Verify installer contents and calculate SHA-256
+        run: |
+          $exe = Get-Item "artifacts/Phtato/Phtato-PowerToys-$env:PREVIEW_VERSION-x64-Setup.exe"
+          ./installer/Phtato/Test-Preview.ps1 -Installer $exe.FullName -Destination "$env:RUNNER_TEMP\verify-preview"
+          $hash = (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()
+          "$hash  $($exe.Name)" | Set-Content "$($exe.FullName).sha256" -Encoding ascii
+
+      - name: Report disk space and build errors
+        if: always()
+        run: |
+          Get-PSDrive -PSProvider FileSystem
+          Get-ChildItem artifacts/logs -Recurse -Filter '*.errors.log' -ErrorAction SilentlyContinue |
+              ForEach-Object { Get-Content $_.FullName -Tail 30 }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-x64
+          path: |
+            artifacts/Phtato/*-Setup.exe
+            artifacts/Phtato/*-Setup.exe.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-x64
+
+      - name: Upload and verify the prerelease assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          tag="phtato-v$PREVIEW_VERSION"
+          exe="Phtato-PowerToys-$PREVIEW_VERSION-x64-Setup.exe"
+          hash=$(sha256sum "$exe" | cut -d' ' -f1)
+          [[ "$(tr -d '\r' < "$exe.sha256")" == "$hash  $exe" ]]
+          repo="repos/$GH_REPO"
+          refs=$(gh api "$repo/git/matching-refs/tags/$tag")
+          jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' <<< "$refs" > /dev/null
+          drafts=$(gh api --paginate "$repo/releases" --slurp | jq --arg tag "$tag" '[.[][] | select(.tag_name == $tag)]')
+          if [[ "$drafts" == '[]' ]]; then
+            gh api "$repo/contents/installer/Phtato/Preview.txt?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.txt
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" \
+              --title "PowerToys · Phtato $PREVIEW_VERSION (Windows x64)" --notes-file notes.txt
+          else
+            jq -e 'length == 1 and .[0].draft and .[0].prerelease' <<< "$drafts" > /dev/null
+          fi
+          id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+          endpoint="$repo/releases/$id"
+          gh api "$endpoint" | jq -e --arg tag "$tag" '.draft and .prerelease and .tag_name == $tag' > /dev/null
+          gh release upload "$tag" "$exe" "$exe.sha256" --clobber
+          release=$(gh api "$endpoint")
+          for file in "$exe" "$exe.sha256"; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            jq -e --arg name "$file" --arg digest "$digest" --argjson size "$(stat -c %s "$file")" \
+              '.draft and any(.assets[]; .name == $name and .state == "uploaded" and .size == $size and .digest == $digest)' \
+              <<< "$release" > /dev/null
+          done
+          jq -r '.body // ""' <<< "$release" | sed '/^安装包 SHA-256 为 /d' > notes.txt
+          printf '\n安装包 SHA-256 为 `%s`。\n' "$hash" >> notes.txt
+          draft=true
+          if [[ "$PUBLISH" == true ]]; then draft=false; fi
+          gh api --method PATCH "$endpoint" -f target_commitish="$GITHUB_SHA" -F draft="$draft" \
+            -F prerelease=true -f make_latest=false -F body=@notes.txt --jq .html_url >> "$GITHUB_STEP_SUMMARY"

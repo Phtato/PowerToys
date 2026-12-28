@@ -4,6 +4,8 @@
 # Run in a VS 2026 x64 developer shell after build-essentials and submodule initialization.
 param(
     [string]$Compiler = 'ISCC.exe',
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$')]
+    [string]$Version = '0.1.0-preview.1',
     [switch]$PackageOnly
 )
 
@@ -33,7 +35,8 @@ try {
 
     $module = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$bin\PowerToys.CmdPalModuleInterface.dll"))
     if (!$module.Contains('Phtato.PowerToys.CmdPal.Exit')) { throw 'Build with PhtatoDistribution=true first' }
-    & $Compiler /Qp "$PSScriptRoot\PowerToys.iss"
+    $fileVersion = $Version.Replace('-preview.', '.')
+    & $Compiler /Q "/DVersion=$Version" "/DFileVersion=$fileVersion" "$PSScriptRoot\PowerToys.iss"
     if ($LASTEXITCODE) { throw "Installer build failed ($LASTEXITCODE)" }
 }
 finally {
