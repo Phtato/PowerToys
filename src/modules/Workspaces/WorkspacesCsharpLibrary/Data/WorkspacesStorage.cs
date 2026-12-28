@@ -58,8 +58,7 @@ public static class WorkspacesStorage
 
     public static string GetDefaultFilePath()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "Microsoft", "PowerToys", "Workspaces", "workspaces.json");
+        return Path.Combine(ManagedCommon.PowerToysDataPath.Root, "Workspaces", "workspaces.json");
     }
 
     internal sealed class WorkspacesFile

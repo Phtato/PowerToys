@@ -29,6 +29,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <Page Remove="ImageResizerXAML\App.xaml" />
   </ItemGroup>
   <ItemGroup>

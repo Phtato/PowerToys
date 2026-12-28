@@ -31,7 +31,7 @@ namespace Wox.Plugin
         private static readonly IDirectory Directory = FileSystem.Directory;
 
         public const string ExeFileName = "PowerToys.PowerLauncher";
-        public const string ModuleLocation = "Microsoft\\PowerToys\\PowerToys Run";
+        public const string ModuleLocation = ManagedCommon.PowerToysDataPath.Relative + @"\PowerToys Run";
         public const string Plugins = "RunPlugins";
         public const string PluginsDataStorage = "Plugins";
         public const string PortableFolderName = "UserData";

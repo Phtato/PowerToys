@@ -412,9 +412,7 @@ public class MouseButtonLockSettingsTests : UITestBase
     }
 
     private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Microsoft",
-        "PowerToys",
+        SettingsConfigHelper.PowerToysSettingsRoot,
         ModuleName,
         "settings.json");
 

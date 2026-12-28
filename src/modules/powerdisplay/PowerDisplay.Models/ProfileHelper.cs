@@ -21,9 +21,7 @@ namespace PowerDisplay.Models
 
         private static readonly Lazy<string> _profilesFilePath = new Lazy<string>(() =>
             Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Microsoft",
-                "PowerToys",
+                ManagedCommon.PowerToysDataPath.Root,
                 "PowerDisplay",
                 "profiles.json"));
 

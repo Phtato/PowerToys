@@ -188,7 +188,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
             _enableViewDataDiagnosticsOnLoad = _enableViewDataDiagnostics;
 
             // Diagnostic data retention policy
-            string etwDirPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft\\PowerToys\\etw");
+            string etwDirPath = Path.Combine(PowerToysDataPath.Root, "etw");
             DeleteDiagnosticDataOlderThan28Days(etwDirPath);
 
             string localLowEtwDirPath = Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE"), "AppData", "LocalLow", "Microsoft", "PowerToys", "etw");
@@ -1306,7 +1306,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
         internal void ViewDiagnosticData()
         {
             string localLowEtwDirPath = Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE"), "AppData", "LocalLow", "Microsoft", "PowerToys", "etw");
-            string etwDirPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft\\PowerToys\\etw");
+            string etwDirPath = Path.Combine(PowerToysDataPath.Root, "etw");
 
             if (Directory.Exists(localLowEtwDirPath))
             {

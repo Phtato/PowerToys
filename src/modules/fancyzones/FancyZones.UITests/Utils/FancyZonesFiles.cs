@@ -25,9 +25,7 @@ public sealed class FancyZonesFiles
         LayoutHotkeys = new JsonFile(new LayoutHotkeys().File);
         LayoutTemplates = new JsonFile(new LayoutTemplates().File);
         AppZoneHistory = new JsonFile(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Microsoft",
-            "PowerToys",
+            Microsoft.PowerToys.UITest.SettingsConfigHelper.PowerToysSettingsRoot,
             "FancyZones",
             "app-zone-history.json"));
     }

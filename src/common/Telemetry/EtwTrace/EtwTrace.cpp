@@ -4,6 +4,7 @@
 
 #pragma once
 #include "pch.h"
+#include "../../interop/shared_constants.h"
 
 #include "ETWTrace.h"
 
@@ -27,7 +28,8 @@ namespace
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += CommonSharedConstants::APPDATA_PATH;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {

@@ -50,10 +50,7 @@ namespace ShortcutGuide.IndexYmlGenerator
                 {
                     string version = typeof(Logger).Assembly.GetName().Version?.ToString() ?? "0.0.1.0";
 
-                    string basePath = Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        "Microsoft",
-                        "PowerToys" + (_applicationLogPath ?? @"\ShortcutGuide\IndexYmlGenerator\Logs"));
+                    string basePath = ManagedCommon.PowerToysDataPath.Root + (_applicationLogPath ?? @"\ShortcutGuide\IndexYmlGenerator\Logs");
 
                     string versionedPath = Path.Combine(basePath, version);
 

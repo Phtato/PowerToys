@@ -39,7 +39,7 @@ namespace RegistryPreview
             AppWindow.Title = APPNAME;
 
             // Open settings file; this moved to after the window tweak because it gives the window time to start up
-            settingsFolder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + @"\Microsoft\PowerToys\" + APPNAME;
+            settingsFolder = System.IO.Path.Combine(PowerToysDataPath.Root, APPNAME);
             OpenWindowPlacementFile(settingsFolder, windowPlacementFile);
 
             // TODO(stefan)

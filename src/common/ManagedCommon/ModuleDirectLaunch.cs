@@ -238,13 +238,10 @@ namespace ManagedCommon
         }
 
         private static string GetGeneralSettingsPath() =>
-            Path.Combine(GetPowerToysSettingsFolder(), "settings.json");
+            Path.Combine(PowerToysDataPath.Root, "settings.json");
 
         private static string GetModuleSettingsPath(string moduleKey) =>
-            Path.Combine(GetPowerToysSettingsFolder(), moduleKey, "settings.json");
-
-        private static string GetPowerToysSettingsFolder() =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys");
+            Path.Combine(PowerToysDataPath.Root, moduleKey, "settings.json");
 
         private static string ReadSettings(string path)
         {

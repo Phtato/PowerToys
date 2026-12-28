@@ -36,8 +36,7 @@ internal static class Logger
 
         try
         {
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var logDirectory = Path.Combine(localAppData, "Microsoft", "PowerToys", "FancyZones", "CLI", "Logs");
+            var logDirectory = Path.Combine(ManagedCommon.PowerToysDataPath.Root, "FancyZones", "CLI", "Logs");
 
             if (!Directory.Exists(logDirectory))
             {

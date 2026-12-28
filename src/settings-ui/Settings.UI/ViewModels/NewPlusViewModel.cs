@@ -307,7 +307,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
                 if (string.IsNullOrEmpty(settings.Properties.TemplateLocation.Value))
                 {
                     // This can happen when running the DEBUG Settings application without first letting the runner create the default settings file.
-                    settings.Properties.TemplateLocation.Value = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys", "NewPlus", "Templates");
+                    settings.Properties.TemplateLocation.Value = Path.Combine(PowerToysDataPath.Root, "NewPlus", "Templates");
                 }
             }
             catch (Exception e)

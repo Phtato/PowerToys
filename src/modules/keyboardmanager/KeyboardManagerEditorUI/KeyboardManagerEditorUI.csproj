@@ -33,6 +33,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <None Remove="Assets\KeyboardManagerEditor\Keyboard.ico" />
     <None Remove="Styles\Colors.xaml" />
   </ItemGroup>

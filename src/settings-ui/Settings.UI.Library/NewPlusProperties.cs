@@ -17,7 +17,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library
         {
             HideFileExtension = new BoolProperty(true);
             HideStartingDigits = new BoolProperty(true);
-            TemplateLocation = new StringProperty(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys", "NewPlus", "Templates"));
+            TemplateLocation = new StringProperty(Path.Combine(ManagedCommon.PowerToysDataPath.Root, "NewPlus", "Templates"));
             ReplaceVariables = new BoolProperty(false);
             BuiltInNewHidePreference = new BoolProperty(false);
         }

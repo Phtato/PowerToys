@@ -18,10 +18,7 @@ namespace PowerDisplay.Common
         /// Example: C:\Users\{User}\AppData\Local\Microsoft\PowerToys
         /// </summary>
         public static string PowerToysBasePath
-            => Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Microsoft",
-                "PowerToys");
+            => ManagedCommon.PowerToysDataPath.Root;
 
         /// <summary>
         /// Gets the PowerDisplay module folder path.

@@ -15,8 +15,6 @@ namespace EnvironmentVariablesUILib.Helpers
 {
     public sealed partial class EnvironmentVariablesService : IEnvironmentVariablesService
     {
-        private const string ProfilesJsonFileSubPath = "Microsoft\\PowerToys\\EnvironmentVariables\\";
-
         private readonly string _profilesJsonFilePath;
 
         private readonly IFileSystem _fileSystem;
@@ -27,7 +25,7 @@ namespace EnvironmentVariablesUILib.Helpers
         {
             _fileSystem = fileSystem;
 
-            _profilesJsonFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProfilesJsonFileSubPath, "profiles.json");
+            _profilesJsonFilePath = Path.Combine(ManagedCommon.PowerToysDataPath.Root, "EnvironmentVariables", "profiles.json");
         }
 
         public void Dispose()

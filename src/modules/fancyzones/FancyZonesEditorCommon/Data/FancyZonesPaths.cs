@@ -2,7 +2,6 @@
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using System;
 using System.IO;
 
 namespace FancyZonesEditorCommon.Data;
@@ -13,9 +12,7 @@ namespace FancyZonesEditorCommon.Data;
 public static class FancyZonesPaths
 {
     private static readonly string DataPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Microsoft",
-        "PowerToys",
+        ManagedCommon.PowerToysDataPath.Root,
         "FancyZones");
 
     public static string AppliedLayouts => Path.Combine(DataPath, "applied-layouts.json");

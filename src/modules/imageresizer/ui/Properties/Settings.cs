@@ -62,7 +62,7 @@ namespace ImageResizer.Properties
         private static CompositeFormat ValueMustBeBetween =>
             _valueMustBeBetween ??= System.Text.CompositeFormat.Parse(ResourceLoaderInstance.GetString("ValueMustBeBetween"));
 
-        private static string _settingsPath = _fileSystem.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys", "Image Resizer", "settings.json");
+        private static string _settingsPath = _fileSystem.Path.Combine(PowerToysDataPath.Root, "Image Resizer", "settings.json");
 
         // Watches for external changes to settings file.
         private static IFileSystemWatcher _watcher;
@@ -633,7 +633,7 @@ namespace ImageResizer.Properties
 
         public void Reload()
         {
-            string oldSettingsDir = _fileSystem.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "Microsoft", "PowerToys", "ImageResizer");
+            string oldSettingsDir = _fileSystem.Path.Combine(PowerToysDataPath.Root, "ImageResizer");
             string settingsDir = _fileSystem.Path.GetDirectoryName(SettingsPath);
 
             if (_fileSystem.Directory.Exists(oldSettingsDir) && !_fileSystem.Directory.Exists(settingsDir))

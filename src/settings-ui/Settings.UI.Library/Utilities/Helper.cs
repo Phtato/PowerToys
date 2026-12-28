@@ -78,7 +78,7 @@ namespace Microsoft.PowerToys.Settings.UI.Library.Utilities
         {
             fileSystem ??= FileSystem;
 
-            var path = fileSystem.Path.Combine(LocalApplicationDataFolder(), $"Microsoft\\PowerToys\\{moduleName}");
+            var path = fileSystem.Path.Combine(LocalApplicationDataFolder(), $"{ManagedCommon.PowerToysDataPath.Relative}\\{moduleName}");
 
             if (!fileSystem.Directory.Exists(path))
             {

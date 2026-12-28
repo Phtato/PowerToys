@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <PackageReference Include="System.CommandLine" />
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <InternalsVisibleTo Include="FancyZonesEditor.UnitTests" />

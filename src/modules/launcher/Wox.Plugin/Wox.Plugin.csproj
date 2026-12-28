@@ -20,6 +20,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);**/*.Template.xaml</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <EmbeddedResource Include="**/*.Template.xaml" />
     <EmbeddedResource Include="**/GeneratorParameters.json" />
     <UpToDateCheckInput Include="**/*.xaml" />

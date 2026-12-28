@@ -19,9 +19,7 @@ namespace KeyboardManagerEditorUI.Settings
         internal const string DisableInitializationSwitch = "PowerToys.KeyboardManagerEditorUI.DisableSettingsInitialization";
 
         private static readonly string _settingsDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Microsoft",
-            "PowerToys",
+            ManagedCommon.PowerToysDataPath.Root,
             "Keyboard Manager");
 
         private static readonly string _settingsFilePath = Path.Combine(_settingsDirectory, "editorSettings.json");

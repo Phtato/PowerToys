@@ -192,9 +192,7 @@ public class AutoHideCursorSettingsTests : UITestBase
     private static int ReadIdleDelaySetting()
     {
         var settingsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Microsoft",
-            "PowerToys",
+            SettingsConfigHelper.PowerToysSettingsRoot,
             ModuleName,
             "settings.json");
         if (!File.Exists(settingsPath))

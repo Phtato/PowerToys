@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <Compile Include="ColorFormatValue.cs" />
     <Compile Include="ColorPickerService.cs" />
     <Compile Include="IColorPickerService.cs" />

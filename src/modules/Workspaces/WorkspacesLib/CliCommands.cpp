@@ -9,6 +9,7 @@
 #include <set>
 #include <shlobj.h>
 #include <wil/resource.h>
+#include <common/interop/shared_constants.h>
 #include <common/utils/gpo.h>
 
 namespace WorkspacesCli
@@ -174,7 +175,7 @@ namespace WorkspacesCli
     {
         wil::unique_cotaskmem_string local;
         winrt::check_hresult(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DONT_VERIFY, nullptr, &local));
-        return std::filesystem::path(local.get()) / L"Microsoft" / L"PowerToys";
+        return std::filesystem::path(local.get()) / CommonSharedConstants::APPDATA_PATH;
     }
 
     std::optional<json::JsonObject> ReadJson(const std::filesystem::path& path)

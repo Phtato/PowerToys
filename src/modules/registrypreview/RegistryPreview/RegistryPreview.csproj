@@ -23,6 +23,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <Page Remove="RegistryPreviewXAML\App.xaml" />
   </ItemGroup>
   <ItemGroup>

@@ -232,9 +232,7 @@ namespace Hosts.UITests
         private static string GetLatestModuleInterfaceLogPath()
         {
             string logsRoot = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Microsoft",
-                "PowerToys",
+                SettingsConfigHelper.PowerToysSettingsRoot,
                 "Hosts",
                 "ModuleInterface",
                 "Logs");

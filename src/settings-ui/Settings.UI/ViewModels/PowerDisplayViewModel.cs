@@ -30,9 +30,7 @@ namespace Microsoft.PowerToys.Settings.UI.ViewModels
         // Mirror of PowerDisplay.Lib's PathConstants.CrashDetectedFlagPath. Settings UI cannot
         // reference PowerDisplay.Lib, so the path is recomputed here. Keep in sync with that file.
         private static readonly string CrashDetectedFlagPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Microsoft",
-            "PowerToys",
+            PowerToysDataPath.Root,
             "PowerDisplay",
             "crash_detected.flag");
 

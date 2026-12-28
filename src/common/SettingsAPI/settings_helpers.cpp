@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "../interop/shared_constants.h"
 #include "settings_helpers.h"
 
 namespace PTSettingsHelper
@@ -18,7 +19,8 @@ namespace PTSettingsHelper
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += CommonSharedConstants::APPDATA_PATH;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {
@@ -34,7 +36,8 @@ namespace PTSettingsHelper
         std::wstring result{ local_app_path };
         CoTaskMemFree(local_app_path);
 
-        result += L"\\Microsoft\\PowerToys";
+        result += L"\\";
+        result += CommonSharedConstants::APPDATA_PATH;
         std::filesystem::path save_path(result);
         if (!std::filesystem::exists(save_path))
         {

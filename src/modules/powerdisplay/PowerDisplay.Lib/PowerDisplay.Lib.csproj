@@ -23,6 +23,7 @@
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <InternalsVisibleTo Include="PowerDisplay.Lib.UnitTests" />
   </ItemGroup>
   <ItemGroup>

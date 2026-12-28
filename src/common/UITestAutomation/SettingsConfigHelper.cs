@@ -60,11 +60,8 @@ public static class SettingsConfigHelper
         "ZoomIt",
     ];
 
-    /// <summary>Root of the per-user PowerToys settings: <c>%LocalAppData%\Microsoft\PowerToys</c>.</summary>
-    public static string PowerToysSettingsRoot => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Microsoft",
-        "PowerToys");
+    /// <summary>Root of the per-user settings for the current PowerToys build.</summary>
+    public static string PowerToysSettingsRoot => ManagedCommon.PowerToysDataPath.Root;
 
     private static string GlobalSettingsPath => Path.Combine(PowerToysSettingsRoot, "settings.json");
 
@@ -191,7 +188,7 @@ public static class SettingsConfigHelper
 
     /// <summary>
     /// Update a module's <c>settings.json</c>
-    /// (<c>%LocalAppData%\Microsoft\PowerToys\&lt;module&gt;\settings.json</c>). Seeds the file from
+    /// (<c>&lt;profile&gt;\&lt;module&gt;\settings.json</c>). Seeds the file from
     /// <paramref name="defaultSettingsContent"/> when it doesn't exist, then applies
     /// <paramref name="updateSettingsAction"/> to the parsed object and writes it back.
     /// </summary>

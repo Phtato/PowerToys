@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="$(RepoRoot)src\common\PowerToysDataPath.cs" Link="PowerToysDataPath.cs" />
     <!--
       Engine is winappcli (Microsoft.WinAppCli) — installed once per machine via
       `winget install Microsoft.winappcli`. We shell out to winapp.exe and parse its
