@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.Messaging;
 using ManagedCommon;
+using Microsoft.CmdPal.Common;
 using Microsoft.CmdPal.Common.Helpers;
 using Microsoft.CmdPal.Common.Text;
 using Microsoft.CmdPal.Core.Common.Helpers;
@@ -99,7 +100,7 @@ public sealed partial class MainListPage : DynamicListPage,
     // Common fallbacks use query-independent scores, so freezing them is safe; only their live
     // titles decide whether they render.
     private RoScored<InProcObject<IListItem>>[]? _fallbackItems;
-    private InProcObject<IListItem>[]? _fallbackResultItems;
+    private FallbackResultGroups _fallbackResultItems;
     private IReadOnlyList<TopLevelViewModel> _fallbackResultSourceOrder = [];
 
     private bool _includeApps;
@@ -396,7 +397,9 @@ public sealed partial class MainListPage : DynamicListPage,
             _resultsSeparator,
             _fallbacksSeparator,
             AppResultLimit,
-            _fallbackResultItems);
+            _fallbackResultItems.Other,
+            _fallbackResultItems.Windows,
+            _fallbackResultItems.Translation);
 
         foreach (var fallbackResultItem in result.OfType<FallbackResultListItem>())
         {
@@ -618,7 +621,7 @@ public sealed partial class MainListPage : DynamicListPage,
         _filteredAppsQueryLength = 0;
         _fallbackItems = null;
         _globalFallbackSources = null;
-        _fallbackResultItems = null;
+        _fallbackResultItems = default;
         _fallbackResultSourceOrder = [];
         CloseFallbackResultSnapshots();
 
@@ -868,7 +871,7 @@ public sealed partial class MainListPage : DynamicListPage,
                 static source => source.FallbackKey,
                 static source => source.Id);
             CloseFallbackResultSnapshots();
-            _fallbackResultItems = null;
+            _fallbackResultItems = default;
         }
 
         if (token.IsCancellationRequested)
@@ -1083,7 +1086,11 @@ public sealed partial class MainListPage : DynamicListPage,
             oldState.Lease.ReleaseOwner();
         }
 
-        RequestRefresh(fullRefresh: false);
+        // Select the first window even when the app launcher was rendered first.
+        // Loading additional windows must preserve the user's selection.
+        var selectWindow = source.Id == BuiltInCommandIds.WindowWalkerFallback
+            && oldState is null && nextState.Items.Length > 0;
+        RequestRefresh(fullRefresh: selectWindow, interval: selectWindow ? TimeSpan.Zero : null);
     }
 
     private FallbackResultState CreateFallbackResultState(
@@ -1181,8 +1188,15 @@ public sealed partial class MainListPage : DynamicListPage,
         FallbackSnapshotLease.CloseSnapshot(snapshot);
     }
 
-    private InProcObject<IListItem>[] BuildFallbackResultItems()
+    private readonly record struct FallbackResultGroups(
+        InProcObject<IListItem>[]? Windows,
+        IListItem? Translation,
+        InProcObject<IListItem>[]? Other);
+
+    private FallbackResultGroups BuildFallbackResultItems()
     {
+        InProcObject<IListItem>[]? windows = null;
+        IListItem? translation = null;
         var rendered = new List<InProcObject<IListItem>>();
         foreach (var source in _fallbackResultSourceOrder)
         {
@@ -1196,11 +1210,23 @@ public sealed partial class MainListPage : DynamicListPage,
                 continue;
             }
 
+            if (source.Id == BuiltInCommandIds.WindowWalkerFallback)
+            {
+                windows = [new(new Separator(state.SourceTitle)), .. state.Items];
+                continue;
+            }
+
+            if (source.Id == BuiltInCommandIds.TranslationFallback)
+            {
+                translation = state.Items[0].Safe;
+                continue;
+            }
+
             rendered.Add(new(new Separator(state.SourceTitle)));
             rendered.AddRange(state.Items);
         }
 
-        return [.. rendered];
+        return new(windows, translation, [.. rendered]);
     }
 
     private void RemoveFallbackResultSource(TopLevelViewModel source, CancellationToken queryToken)

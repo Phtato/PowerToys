@@ -196,6 +196,17 @@ public partial class App : Application, IDisposable
         services.AddSingleton<IBookmarksManager>(bookmarks.BookmarksManager);
 
         services.AddSingleton<ICommandProvider, WindowWalkerCommandsProvider>();
+        var dictionaryDirectory = System.IO.Path.Combine(AppContext.BaseDirectory, "EnglishChinese");
+        if (!System.IO.Directory.Exists(dictionaryDirectory))
+        {
+            dictionaryDirectory = System.IO.Path.Combine(configDirectory, "EnglishChinese");
+        }
+
+        if (System.IO.Directory.Exists(dictionaryDirectory))
+        {
+            services.AddSingleton<ICommandProvider>(new TranslationCommandsProvider(dictionaryDirectory));
+        }
+
         services.AddSingleton<ICommandProvider, WebSearchCommandsProvider>();
         services.AddSingleton<ICommandProvider, ClipboardHistoryCommandsProvider>();
 

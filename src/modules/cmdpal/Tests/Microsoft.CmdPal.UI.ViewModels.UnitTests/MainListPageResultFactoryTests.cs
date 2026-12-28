@@ -73,6 +73,46 @@ public partial class MainListPageResultFactoryTests
     }
 
     [TestMethod]
+    public void Merge_TranslationPreservesTheDefaultAction()
+    {
+        var translation = new MockListItem { Title = "边缘" };
+        var apps = new[] { S("Edge", 100), S("Other", 90) };
+        var launch = MainListPageResultFactory.Create(null, null, apps, null, _resultsSeparator, _fallbacksSeparator, 2, translation: translation);
+        Assert.AreEqual("Edge", launch[1].Title);
+        Assert.AreSame(translation, launch[2]);
+        Assert.AreEqual("Other", launch[3].Title);
+
+        var windows = new[] { S("Windows", 0).Item, S("Inbox", 0).Item };
+        var switchWindow = MainListPageResultFactory.Create(null, null, apps, null, _resultsSeparator, _fallbacksSeparator, 2, windowItems: windows, translation: translation);
+        Assert.AreEqual("Inbox", switchWindow[1].Title);
+        Assert.AreSame(translation, switchWindow[3]);
+        Assert.AreEqual("Edge", switchWindow[4].Title);
+
+        var alone = MainListPageResultFactory.Create(null, null, null, null, _resultsSeparator, _fallbacksSeparator, 2, translation: translation);
+        Assert.AreEqual(2, alone.Length);
+        Assert.AreSame(translation, alone[1]);
+    }
+
+    [TestMethod]
+    public void Merge_OpenWindowsPrecedeLaunchAndKeepTheirOrder()
+    {
+        var windows = new[] { S("Switch windows", 0).Item, S("Inbox", 0).Item, S("Downloads", 0).Item };
+        var result = MainListPageResultFactory.Create(
+            null,
+            null,
+            [S("Launch Edge", int.MaxValue)],
+            null,
+            _resultsSeparator,
+            _fallbacksSeparator,
+            1,
+            [S("Search files", 0).Item],
+            windows);
+
+        string[] expected = ["Switch windows", "Inbox", "Downloads", "Results", "Launch Edge", "Search files"];
+        CollectionAssert.AreEqual(expected, result.Select(item => item.Title).ToArray());
+    }
+
+    [TestMethod]
     public void Merge_PrioritizesListsCorrectly()
     {
         var filtered = new List<RoScored<InProcObject<IListItem>>>

@@ -349,6 +349,28 @@
     </Page>
   </ItemGroup>
 
+  <!-- Optional offline data. A checkout without the submodule can still build CmdPal. -->
+  <PropertyGroup>
+    <CmdPalDictionaryRoot Condition="'$(CmdPalDictionaryRoot)' == ''">$(RepoRoot)deps\ECDICT</CmdPalDictionaryRoot>
+  </PropertyGroup>
+
+  <Target Name="PrepareEnglishChineseDictionary"
+          Condition="Exists('$(CmdPalDictionaryRoot)\ecdict.csv') and '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(CmdPalDictionaryRoot)\ecdict.csv;$(CmdPalDictionaryRoot)\LICENSE;$(MSBuildProjectDirectory)\PrepareDictionary.py"
+          Outputs="$(IntermediateOutputPath)EnglishChinese\LICENSE.txt">
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\PrepareDictionary.py&quot; &quot;$(CmdPalDictionaryRoot)&quot; &quot;$(IntermediateOutputPath)EnglishChinese&quot;" />
+  </Target>
+
+  <Target Name="IncludeEnglishChineseDictionary" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="PrepareEnglishChineseDictionary"
+          Condition="Exists('$(CmdPalDictionaryRoot)\ecdict.csv') and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_DictionaryFile Include="$(IntermediateOutputPath)EnglishChinese\*.tsv;$(IntermediateOutputPath)EnglishChinese\LICENSE.txt" />
+      <None Include="@(_DictionaryFile)" TargetPath="EnglishChinese\%(_DictionaryFile.Filename)%(_DictionaryFile.Extension)"
+            CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
   <!-- Build information  -->
   <PropertyGroup Condition=" '$(PublishAot)' == 'true' ">
     <DefineConstants>$(DefineConstants);BUILD_INFO_PUBLISH_AOT</DefineConstants>

@@ -24,6 +24,10 @@ public static class BuiltInCommandIds
 
     public static readonly string WindowWalker = BuildCmdPalId("windowwalker");
 
+    public static readonly string WindowWalkerFallback = WindowWalker + ".fallback";
+
+    public static readonly string TranslationFallback = BuildCmdPalId("translation.fallback");
+
     public static readonly string WebSearch = BuildCmdPalId("websearch");
 
     public static readonly string FileSearch = "com.microsoft.indexer.fileSearch";

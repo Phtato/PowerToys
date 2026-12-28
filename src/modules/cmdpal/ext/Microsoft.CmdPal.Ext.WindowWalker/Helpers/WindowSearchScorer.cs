@@ -10,6 +10,27 @@ namespace Microsoft.CmdPal.Ext.WindowWalker.Helpers;
 /// </summary>
 internal static class WindowSearchScorer
 {
+    // Home results precede launch commands. Require literal words to avoid taking
+    // over unrelated searches, and prefer an app over a title mentioning that app.
+    internal static int ScoreHome(string[] words, string title, string? processName)
+    {
+        var process = System.IO.Path.GetFileNameWithoutExtension(processName) ?? string.Empty;
+        var score = 1;
+        foreach (var word in words)
+        {
+            if (process.Contains(word, StringComparison.OrdinalIgnoreCase))
+            {
+                score += process.Equals(word, StringComparison.OrdinalIgnoreCase) ? 2 : 1;
+            }
+            else if (!title.Contains(word, StringComparison.OrdinalIgnoreCase))
+            {
+                return 0;
+            }
+        }
+
+        return score;
+    }
+
     /// <summary>
     /// Scores <paramref name="query"/> against a window's <paramref name="title"/> and
     /// <paramref name="processName"/>.

@@ -10,6 +10,7 @@ namespace Microsoft.CmdPal.Ext.WindowWalker;
 public partial class WindowWalkerCommandsProvider : CommandProvider
 {
     private readonly CommandItem _windowWalkerPageItem;
+    private readonly WindowWalkerFallback _fallback;
 
     internal static readonly VirtualDesktopHelper VirtualDesktopHelperInstance = new();
 
@@ -20,7 +21,9 @@ public partial class WindowWalkerCommandsProvider : CommandProvider
         Icon = Icons.WindowWalkerIcon;
         Settings = SettingsManager.Instance.Settings;
 
-        _windowWalkerPageItem = new CommandItem(new WindowWalkerListPage())
+        var page = new WindowWalkerListPage();
+        _fallback = new WindowWalkerFallback(page);
+        _windowWalkerPageItem = new CommandItem(page)
         {
             Title = Resources.window_walker_top_level_command_title,
             MoreCommands = [
@@ -30,4 +33,6 @@ public partial class WindowWalkerCommandsProvider : CommandProvider
     }
 
     public override ICommandItem[] TopLevelCommands() => [_windowWalkerPageItem];
+
+    public override IFallbackCommandItem[] FallbackCommands() => [_fallback];
 }

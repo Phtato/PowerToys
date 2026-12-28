@@ -16,6 +16,25 @@ public class WindowSearchScorerTests
     private const string WordTitle = "budget.docx - Word";
     private const string WordProcess = "WINWORD";
 
+    [TestMethod]
+    public void HomeQuery_PrefersEdgeProcessOverTitleMention()
+    {
+        var browser = WindowSearchScorer.ScoreHome(["edge"], "Inbox", "MSEdge.exe");
+        var article = WindowSearchScorer.ScoreHome(["edge"], "Edge documentation", "notepad.exe");
+
+        Assert.IsTrue(browser > article);
+        Assert.IsTrue(article > 0);
+        Assert.AreEqual(0, WindowSearchScorer.ScoreHome(["edge"], "Editor guide", "notepad.exe"));
+    }
+
+    [TestMethod]
+    public void HomeQuery_MatchesAppAndTitleAcrossMultipleWindows()
+    {
+        Assert.IsTrue(WindowSearchScorer.ScoreHome(["edge", "收件箱"], "收件箱", "msedge.exe") > 0);
+        Assert.AreEqual(0, WindowSearchScorer.ScoreHome(["edge", "收件箱"], "Downloads", "msedge.exe"));
+        Assert.IsTrue(WindowSearchScorer.ScoreHome(["预算"], "年度预算", null) > 0);
+    }
+
     /// <summary>
     /// The behavior before multi-word support: score the whole query against each field and
     /// take the better of the two. Used to prove single-word queries are unaffected.

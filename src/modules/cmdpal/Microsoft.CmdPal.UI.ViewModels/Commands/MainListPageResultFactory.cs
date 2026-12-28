@@ -25,7 +25,9 @@ internal static class MainListPageResultFactory
         IListItem resultsSeparator,
         IListItem fallbacksSeparator,
         int appResultLimit,
-        IReadOnlyList<InProcObject<IListItem>>? fallbackResultItems = null)
+        IReadOnlyList<InProcObject<IListItem>>? fallbackResultItems = null,
+        IReadOnlyList<InProcObject<IListItem>>? windowItems = null,
+        IListItem? translation = null)
     {
         if (appResultLimit < 0)
         {
@@ -48,8 +50,9 @@ internal static class MainListPageResultFactory
         // We'll add an extra slot for the fallbacks section header if needed,
         // and another for the "Results" section header when merged results exist.
         int mergedCount = len1 + len2 + len3;
-        bool needsResultsHeader = mergedCount > 0;
-        int totalCount = mergedCount + fallbackResultCount + fallbackItemsCount
+        bool needsResultsHeader = mergedCount > 0 || translation is not null;
+        int totalCount = (windowItems?.Count ?? 0) + mergedCount + fallbackResultCount + fallbackItemsCount
+            + (translation is null ? 0 : 1)
             + (needsResultsHeader ? 1 : 0)
             + (fallbackItemsCount > 0 ? 1 : 0);
 
@@ -59,10 +62,25 @@ internal static class MainListPageResultFactory
         int idx1 = 0, idx2 = 0, idx3 = 0;
         int writePos = 0;
 
+        if (windowItems is not null)
+        {
+            for (int i = 0; i < windowItems.Count; i++)
+            {
+                result[writePos++] = windowItems[i].Safe;
+            }
+        }
+
         // Add "Results" section header when merged results will precede the fallbacks.
         if (needsResultsHeader)
         {
             result[writePos++] = resultsSeparator;
+        }
+
+        // Reserve a row close to the top without replacing the default action.
+        int translationIndex = writePos;
+        if (translation is not null)
+        {
+            result[writePos++] = translation;
         }
 
         // Merge while all three lists have items. To maintain a stable sort, the
@@ -139,6 +157,11 @@ internal static class MainListPageResultFactory
         while (idx3 < len3)
         {
             result[writePos++] = filteredApps![idx3++].Item.Safe;
+        }
+
+        if (translation is not null && mergedCount > 0 && windowItems is not { Count: > 0 })
+        {
+            (result[translationIndex], result[translationIndex + 1]) = (result[translationIndex + 1], translation);
         }
 
         if (fallbackResultItems is not null)

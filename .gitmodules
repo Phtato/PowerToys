@@ -1,0 +1,4 @@
+[submodule "deps/ECDICT"]
+	path = deps/ECDICT
+	url = https://github.com/skywind3000/ECDICT.git
+	shallow = true

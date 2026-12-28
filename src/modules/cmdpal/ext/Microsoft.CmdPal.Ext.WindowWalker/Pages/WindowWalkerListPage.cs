@@ -4,6 +4,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Messaging;
@@ -25,6 +26,7 @@ internal sealed partial class WindowWalkerListPage : DynamicListPage, IDisposabl
     private readonly Lock _cacheLock = new();
     private readonly Lock _iconLoadLock = new();
     private readonly Lock _refreshLock = new();
+    private readonly Lock _enumerationLock = new();
     private readonly WindowWalkerListItem _explorerInfoItem = ResultHelper.GetExplorerInfoResult();
     private Dictionary<WindowKey, WindowWalkerListItem> _itemCache = [];
     private WindowEntry[] _windowEntries = [];
@@ -65,6 +67,22 @@ internal sealed partial class WindowWalkerListPage : DynamicListPage, IDisposabl
         }
 
         var results = Filter(entries, query);
+        QueueIconLoads(results);
+        return results;
+    }
+
+    internal WindowWalkerListItem[] SearchFromHome(string query, CancellationToken cancellationToken)
+    {
+        var entries = RefreshEntries(reuseRecent: true, cancellationToken);
+        var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var results = entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.Item.Title))
+            .Select(entry => (entry.Item, Score: WindowSearchScorer.ScoreHome(words, entry.Item.Title, entry.Window.Process.Name)))
+            .Where(match => match.Score > 0)
+            .OrderByDescending(match => match.Score)
+            .Select(match => match.Item)
+            .ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
         QueueIconLoads(results);
         return results;
     }
@@ -185,21 +203,7 @@ internal sealed partial class WindowWalkerListPage : DynamicListPage, IDisposabl
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
 
-            WindowWalkerCommandsProvider.VirtualDesktopHelperInstance.UpdateDesktopList();
-            cancellationToken.ThrowIfCancellationRequested();
-
-            OpenWindows.Instance.UpdateOpenWindowsList(cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            var entries = Reconcile(OpenWindows.Instance.Windows, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            lock (_cacheLock)
-            {
-                _windowEntries = entries;
-            }
-
-            Volatile.Write(ref _lastRefreshTimestamp, Stopwatch.GetTimestamp());
+            var entries = RefreshEntries(reuseRecent: false, cancellationToken);
             SetLoadingComplete(cancellationTokenSource);
             RaiseItemsChanged(entries.Length);
         }
@@ -228,6 +232,34 @@ internal sealed partial class WindowWalkerListPage : DynamicListPage, IDisposabl
             }
 
             cancellationTokenSource.Dispose();
+        }
+    }
+
+    // Home searches and the dedicated page share both the window snapshot and its item cache.
+    private WindowEntry[] RefreshEntries(bool reuseRecent, CancellationToken cancellationToken)
+    {
+        lock (_enumerationLock)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (reuseRecent && !IsSnapshotStale())
+            {
+                return GetCachedEntries();
+            }
+
+            WindowWalkerCommandsProvider.VirtualDesktopHelperInstance.UpdateDesktopList();
+            cancellationToken.ThrowIfCancellationRequested();
+            OpenWindows.Instance.UpdateOpenWindowsList(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            var entries = Reconcile(OpenWindows.Instance.Windows, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            lock (_cacheLock)
+            {
+                _windowEntries = entries;
+            }
+
+            Volatile.Write(ref _lastRefreshTimestamp, Stopwatch.GetTimestamp());
+            return entries;
         }
     }
 
